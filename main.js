@@ -11,7 +11,8 @@
   let ctx = { halt: true };
   let running = false;
   let nav = { jenjang: null, quest: null }; // what the selector screen is showing
-  let hintShown = 0, extraMode = null;
+  const levelsWithAllHintsRevealed = new Set();
+  let hintsRevealed = 0, extraMode = null;
 
   const jenjangOf = (id) => Config.JENJANG.find((j) => j.id === id);
   const questsOf = (jid) => Config.QUESTS.filter((q) => q.jenjang === jid);
@@ -302,7 +303,8 @@
 
   // ===== MISI, MATERI, PETUNJUK =====
   function renderMission(lv) {
-    hintShown = 0; extraMode = null;
+    hintsRevealed = levelsWithAllHintsRevealed.has(lv.id) ? lv.hints.length : 0;
+    extraMode = null;
     $("#mission-card").hidden = !lv.mission;
     $("#mission-text").textContent = lv.mission || "";
     $("#mission-extra").hidden = true;
@@ -313,18 +315,34 @@
   function toggleLearn() {
     const box = $("#mission-extra");
     if (extraMode === "learn") { box.hidden = true; extraMode = null; return; }
+    if (extraMode === "hint" && levelsWithAllHintsRevealed.has(curLevel.id)) {
+      $("#btn-hint").textContent = "💡 Petunjuk";
+    }
     extraMode = "learn";
     box.innerHTML = `<b>📘 Materi</b><p>${curLevel.learn}</p>`;
     box.hidden = false;
   }
   function nextHint() {
-    const hs = curLevel.hints || [];
-    if (!hs.length) return;
-    hintShown = Math.min(hintShown + 1, hs.length);
+    const hints = curLevel.hints || [];
+    if (!hints.length) return;
+    const box = $("#mission-extra");
+    const button = $("#btn-hint");
+    const allRevealed = levelsWithAllHintsRevealed.has(curLevel.id);
+    if (extraMode === "hint" && allRevealed) {
+      box.hidden = true;
+      extraMode = null;
+      button.textContent = "💡 Petunjuk";
+      return;
+    }
+
+    if (!allRevealed) hintsRevealed++;
+    if (hintsRevealed === hints.length) levelsWithAllHintsRevealed.add(curLevel.id);
     extraMode = "hint";
-    $("#mission-extra").innerHTML = `<b>💡 Petunjuk ${hintShown}/${hs.length}</b><ol>${hs.slice(0, hintShown).map((h) => `<li>${h}</li>`).join("")}</ol>`;
-    $("#mission-extra").hidden = false;
-    $("#btn-hint").textContent = hintShown < hs.length ? `💡 Petunjuk berikutnya (${hintShown}/${hs.length})` : `💡 Petunjuk (${hintShown}/${hs.length})`;
+    box.innerHTML = `<b>💡 Petunjuk ${hintsRevealed}/${hints.length}</b><ol>${hints.slice(0, hintsRevealed).map((hint) => `<li>${hint}</li>`).join("")}</ol>`;
+    box.hidden = false;
+    button.textContent = hintsRevealed < hints.length
+      ? `💡 Petunjuk berikutnya (${hintsRevealed}/${hints.length})`
+      : "Tutup petunjuk";
   }
 
   // ===== GAMEPLAY ENGINE =====
