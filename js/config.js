@@ -616,5 +616,11 @@ Petani.Config = (function () {
     return tier === -1 ? 1 : 5 - tier;
   }
 
-  return { GRID_SIZE, DIR_VEC, JENJANG, QUESTS, ITEMS, BINS, CAT_TIP, TILE, questById, levelById, mapOf, toolsOf, goalLabel, calculateStars };
+  // Tabel konversi Bintang -> XP Misi (seragam dengan Kabiru / Fauna AI Quest)
+  const STAR_EXP = { 5: 150, 4: 120, 3: 90, 2: 50, 1: 20 };
+  function calculateExp(stars) {
+    return STAR_EXP[stars] || 0;
+  }
+
+  return { GRID_SIZE, DIR_VEC, JENJANG, QUESTS, ITEMS, BINS, CAT_TIP, TILE, STAR_EXP, questById, levelById, mapOf, toolsOf, goalLabel, calculateStars, calculateExp };
 })();

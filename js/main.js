@@ -19,8 +19,9 @@
   const realOf = (q) => q.levels.filter((lv) => !lv.isExample);
   const allReal = () => Config.QUESTS.flatMap((q) => realOf(q).map((lv) => ({ q, lv })));
 
-  // ===== STAR RATING SYSTEM (1 - 5 BINTANG) =====
+  // ===== STAR RATING SYSTEM (1 - 5 BINTANG & XP MISI) =====
   const calculateStars = Config.calculateStars;
+  const calculateExp = Config.calculateExp;
 
   function renderStarsHtml(count, max = 5) {
     let html = "";
@@ -49,8 +50,11 @@
     const rows = [[5, `${t[0]} blok atau kurang`], [4, `${t[0] + 1} – ${t[1]} blok`], [3, `${t[1] + 1} – ${t[2]} blok`],
                   [2, `${t[2] + 1} – ${t[3]} blok`], [1, `lebih dari ${t[3]} blok`]];
     $("#star-modal-intro").innerHTML = intro;
-    $("#star-table").innerHTML = rows.map(([n, txt]) => `<tr><td>${renderStarsHtml(n)}</td><td>${txt}</td></tr>`).join("");
-    $("#star-modal-now").innerHTML = `Saat ini kamu memakai <b>${used} blok</b> (termasuk blok "ketika diklik") → <b>${calculateStars(lv, used)} bintang</b> bila misi selesai.`;
+    $("#star-table").innerHTML = rows
+      .map(([n, txt]) => `<tr><td>${renderStarsHtml(n)}</td><td>${txt}</td><td><b>${calculateExp(n)} EXP</b></td></tr>`)
+      .join("");
+    const estStars = calculateStars(lv, used);
+    $("#star-modal-now").innerHTML = `Saat ini kamu memakai <b>${used} blok</b> (termasuk blok "ketika diklik") → <b>${estStars} bintang (${calculateExp(estStars)} EXP)</b> bila misi selesai.`;
     $("#star-modal").hidden = false;
   }
   function closeStarInfo() { $("#star-modal").hidden = true; }
@@ -201,7 +205,10 @@
   }
 
   function applyKabiruConfig(cfg) {
-    const c = cfg && typeof cfg === "object" ? cfg : {};
+    const baseCfg = (window.__KABIRU_DEFAULT_CONFIG__ && typeof window.__KABIRU_DEFAULT_CONFIG__ === "object")
+      ? window.__KABIRU_DEFAULT_CONFIG__
+      : {};
+    const c = { ...baseCfg, ...(cfg && typeof cfg === "object" ? cfg : {}) };
     if (c.unlockAll === true) Progress.setUnlockedAll(true);
 
     if (typeof c.levelId === "string" && Config.levelById(c.levelId)) {
@@ -543,8 +550,9 @@
   }
 
   function successMessage(q, lv, stars, blocksUsed) {
-    const feedback = stars === 5 ? "🏆 Kodemu ringkas sekali!" : `Coba ringkas programmu hingga ≤ ${lv.starThresholds[0]} blok untuk 5 bintang.`;
-    return `✅ Misi selesai! ${lv.explain || ""} Kamu mendapat ${stars}/5 bintang (${blocksUsed} blok). ${feedback}`;
+    const exp = calculateExp(stars);
+    const feedback = stars === 5 ? "🏆 Kodemu ringkas sekali!" : `Coba ringkas programmu hingga ≤ ${lv.starThresholds[0]} blok untuk 5 bintang (${calculateExp(5)} EXP).`;
+    return `✅ Misi selesai! ${lv.explain || ""} Kamu mendapat ${stars}/5 bintang (${exp} EXP · ${blocksUsed} blok). ${feedback}`;
   }
 
   async function runProgram() {
@@ -718,7 +726,12 @@
   if (!jenjangOf(nav.jenjang)) nav.jenjang = Config.JENJANG[0].id;
   Editor.init("#blockly", []);
   Editor.onChange((count) => updateLiveBlockCounter(count));
-  handleRoute();
+
+  if (window.__KABIRU_DEFAULT_CONFIG__ && typeof window.__KABIRU_DEFAULT_CONFIG__ === "object") {
+    applyKabiruConfig(window.__KABIRU_DEFAULT_CONFIG__);
+  } else {
+    handleRoute();
+  }
 
   if (hasKabiruSdk()) {
     syncKabiruUi();

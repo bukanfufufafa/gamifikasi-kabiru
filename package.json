@@ -5,7 +5,9 @@
     "test": "npm run test:logic && npm run test:ui",
     "test:logic": "node tests/check-levels.js",
     "test:ui": "playwright test",
-    "export:kabiru": "node scripts/export-kabiru.mjs"
+    "export:kabiru": "node scripts/export-kabiru.mjs",
+    "export:kabiru:levels": "node scripts/export-kabiru.mjs --all-levels",
+    "export:kabiru:quests": "node scripts/export-kabiru.mjs --all-quests"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2"

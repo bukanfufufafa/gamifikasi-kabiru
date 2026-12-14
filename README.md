@@ -1,6 +1,6 @@
 # Kabiru — Side Quest Blok Coding
 
-Modul front-end mandiri menggunakan HTML, CSS, JavaScript, Blockly lokal, dan Three.js dari CDN. Tidak memerlukan build atau instalasi npm untuk dimainkan.
+Modul front-end mandiri menggunakan HTML, CSS, JavaScript, Blockly lokal, dan Three.js lokal (`lib/`). Tidak memerlukan build atau instalasi npm untuk dimainkan.
 
 ## Menjalankan
 
@@ -10,7 +10,7 @@ Dari folder proyek:
 py -m http.server 8000
 ```
 
-Buka http://localhost:8000. Three.js memerlukan internet; musik dan lampu menggunakan panel DOM, bukan WebGL. Suara musik opsional dan dibuat dengan Web Audio setelah pengguna menekan Jalankan. Tidak ada layanan audio eksternal.
+Buka http://localhost:8000. Seluruh library (Blockly dan Three.js) sudah tersedia secara lokal sehingga dapat dimainkan secara offline; musik dan lampu menggunakan panel DOM, bukan WebGL. Suara musik opsional dan dibuat dengan Web Audio setelah pengguna menekan Jalankan. Tidak ada layanan audio eksternal.
 
 ## Konten
 
@@ -62,32 +62,46 @@ Checklist browser:
 
 ## Ekspor untuk Kabiru CMS
 
-Eksportir membutuhkan Node.js 20 atau lebih baru. Jalankan dari folder proyek:
+Eksportir membutuhkan Node.js 20 atau lebih baru. Jalankan dari folder proyek sesuai mode yang diinginkan:
 
 ```sh
-node scripts/export-kabiru.mjs
-```
+# 1. Build 1 level saja (cocok untuk Quiz Interaktif: masuk -> kerjain -> hasil)
+node scripts/export-kabiru.mjs --level bekal:1
 
-Atau lewat npm script:
+# 2. Build semua 20 level sekaligus ke dist/kabiru-levels/<level>/
+npm run export:kabiru:levels
 
-```sh
+# 3. Build 1 quest saja (3–5 level) atau semua 6 quest ke dist/kabiru-quests/<quest>/
+node scripts/export-kabiru.mjs --quest petani
+npm run export:kabiru:quests
+
+# 4. Build versi lengkap semua 20 level ke dist/kabiru/
 npm run export:kabiru
 ```
 
-Paket hasilnya tersimpan di `dist/kabiru/` berisi 3 file siap impor (`index.html`, `style.css`, `script.js`) dengan Three.js r128 dan ikon Blockly sudah ter-bundle secara lokal (tanpa CDN eksternal, ukuran total ~1.46 MB dari batas 5 MB Kabiru).
+Opsi tambahan:
+- `--unlock-all`: membuka semua level secara otomatis pada mode quest/lengkap.
+- `--output <folder>`: menentukan folder tujuan hasil ekspor.
+- Daftar ID quest: `bekal`, `musik`, `sampah`, `petani`, `ekspedisi`, `lampu` (format level: `<questId>:<nomor>`, misal `bekal:1`, `lampu:3`).
+
+Setiap paket berisi 3 file siap impor (`index.html`, `style.css`, `script.js`) dengan Three.js r128 dan ikon Blockly sudah ter-bundle secara lokal (tanpa CDN eksternal, ukuran total ~1.46 MB dari batas 5 MB Kabiru).
+
+### Tabel Bintang & XP Misi
+
+| Bintang | XP Misi |
+| --- | ---: |
+| 5 bintang | 150 EXP |
+| 4 bintang | 120 EXP |
+| 3 bintang | 90 EXP |
+| 2 bintang | 50 EXP |
+| 1 bintang | 20 EXP |
+
+*(XP Misi ditampilkan di dalam game; EXP resmi akun siswa tetap ditentukan oleh layanan progres Kabiru.)*
 
 ### Langkah impor di Kabiru Dashboard
 1. Buka **Modul Game → Buat Modul Game Baru → Buat Game Custom (Monaco)**.
-2. Di Studio, klik **Impor Kode** lalu pilih 3 file dari `dist/kabiru/` (`index.html`, `style.css`, `script.js`). Pastikan `index.html` menjadi **entrypoint**.
-3. Tetapkan **Max Score** ke `100` dan aktifkan **Layar Skor Kustom di Dalam Game (`custom_result_screen`)**.
+2. Di Studio, klik **Impor Kode** lalu pilih 3 file dari folder hasil ekspor (`index.html`, `style.css`, `script.js`). Pastikan `index.html` menjadi **entrypoint**.
+3. Tetapkan **Max Score** ke `100` dan aktifkan **Layar Skor Kustom di Dalam Game (`custom_result_screen`)** jika tidak ingin modal skor ganda.
 4. Klik **Simpan Kode** dan uji di panel preview hingga muncul log `kabiru:complete` dan `kabiru:result`.
-5. Klik **Publikasikan**, lalu tautkan versi modul tersebut ke Quiz (`Test`) atau Side Quest (`Challenge`) di menu **Kurikulum SMA**.
-
-### Opsi Konfigurasi JSON (Opsional)
-Secara default (`{}`), siswa dapat membuka semua 3 jenjang, 6 quest, dan 20 level lalu mengirim progres bintang lewat tombol **Kirim Skor ke Kabiru**. Jika ingin mengarahkan Quiz/Challenge ke bagian tertentu, isi JSON config di Studio:
-
-- Semua level (default): `{}`
-- Fokus 1 quest saja: `{ "questId": "petani" }` (`bekal`, `musik`, `sampah`, `petani`, `ekspedisi`, `lampu`)
-- Fokus 1 level saja: `{ "levelId": "petani:1" }` (otomatis kirim `stars/5` saat selesai)
-- Pre-pilih jenjang tertentu: `{ "jenjangId": "sd-awal" }` (`sd-awal`, `sd-akhir`, `smp`)
-- Buka semua level otomatis: `{ "unlockAll": true }` (bisa digabung dengan opsi di atas)
+5. Klik **Publikasikan**, lalu buka **Kurikulum SMA** → klik **Tautkan Quiz ke Game Module** (atau tab **Side Quest**) dan pilih versi modul yang baru dipublikasikan.
+6. Klik **Uji Runtime Quiz** pada kartu Quiz lalu ubah ke **Mode Siswa** untuk menguji penyimpanan skor dan EXP resmi ke server Kabiru.
