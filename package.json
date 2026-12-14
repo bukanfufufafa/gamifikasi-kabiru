@@ -1,0 +1,12 @@
+{
+  "name": "gamifikasi-kabiru",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:logic && npm run test:ui",
+    "test:logic": "node check-levels.js",
+    "test:ui": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

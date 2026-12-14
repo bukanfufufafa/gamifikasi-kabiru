@@ -62,8 +62,6 @@ const tests = [
   ["ekspedisi:2", [rep(3, mv("down")), mv("right"), { t: "mark" }], "FAIL"],
   ["petani:1", [{ t: "harvest" }], "INCOMPLETE"],
   ["petani:1", [{ t: "while", cond: { c: "any" }, body: [] }], "LOOP"],
-  ["musik:1", [{ t: "play", v: "bell" }], "FAIL"],
-  ["musik:1", [{ t: "play", v: "drum" }], "INCOMPLETE"],
   ["musik:1", [...Config.levelById("musik:1").sample, { t: "play", v: "drum" }], "FAIL"],
   ["lampu:1", [{ t: "lamp", v: "on" }], "INCOMPLETE"],
   ["lampu:1", [{ t: "if", cond: { c: "dark" }, body: [{ t: "lamp", v: "on" }] }], "INCOMPLETE"],
@@ -71,6 +69,22 @@ const tests = [
   ["lampu:3", Config.levelById("lampu:2").sample, "INCOMPLETE"]
 ];
 for (const [id, tree, expected] of tests) assert.equal(run(id, tree), expected, id + " regression");
+
+const musicLevel = Config.levelById("musik:1");
+const manualPattern = ["drum", "bell", "drum", "bell"].map((v) => ({ t: "play", v }));
+assert.equal(run(musicLevel.id, manualPattern), "WIN", "TC-02: manual pattern wins");
+assert.deepEqual(World.state.output, ["drum", "bell", "drum", "bell"], "TC-02: output order");
+console.log("PASS TC-02: pola benar tanpa perulangan");
+assert.equal(Config.calculateStars(musicLevel, 4), 5, "TC-03: 4 blocks earn 5 stars");
+assert.equal(Config.calculateStars(musicLevel, 5), 4, "TC-03: 5 blocks earn 4 stars");
+console.log("PASS TC-03: batas 5 dan 4 bintang");
+assert.equal(run(musicLevel.id, [{ t: "play", v: "bell" }]), "FAIL", "TC-07: incorrect first note");
+assert.match(World.failure(), /Bunyi ke-1 seharusnya drum/, "TC-07: note feedback");
+console.log("PASS TC-07: bunyi pertama salah ditolak");
+assert.equal(run(musicLevel.id, manualPattern.slice(0, 3)), "INCOMPLETE", "TC-08: missing note");
+assert.match(World.incomplete(), /3 dari 4 bunyi/, "TC-08: incomplete feedback");
+console.log("PASS TC-08: keluaran kurang satu bunyi");
+
 // No lamp output must remain unset, not inherit the previous scenario's output.
 run("lampu:2", [{ t: "if", cond: { c: "not", a: { c: "dark" } }, body: [{ t: "lamp", v: "off" }] }]);
 assert.deepEqual(World.state.scenarioResults.map((s) => s.actual), [false, false, null, null]);
