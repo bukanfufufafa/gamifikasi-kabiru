@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kabiru - Platform Gamifikasi Belajar Coding</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="activities.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/activities.css">
 </head>
 <body class="kabiru-body">
 
@@ -34,9 +34,11 @@
           </div>
           <div class="progres-actions">
             <button class="btn-primary-action" id="btn-quick-resume">▶ Lanjutkan Petualangan</button>
+            <button class="btn-primary-action kabiru-submit-btn" id="btn-kabiru-submit" hidden>📤 Kirim Skor ke Kabiru</button>
             <button class="btn-subtle" id="btn-toggle-unlock">🔓 Buka Semua Level</button>
             <button class="btn-subtle" id="btn-reset-progress">↺ Reset Progres</button>
           </div>
+          <p class="kabiru-status-msg" id="kabiru-status" role="status" aria-live="polite" hidden></p>
         </div>
       </section>
 
@@ -122,8 +124,10 @@
 
           <div class="card">
             <div class="msg" id="msg"></div>
+            <p class="kabiru-status-msg" id="kabiru-game-status" role="status" aria-live="polite" hidden></p>
             <div class="bar">
               <button class="b g" id="clr">Hapus blok</button>
+              <button class="b kabiru-submit-btn" id="btn-kabiru-submit-game" hidden>📤 Kirim Skor ke Kabiru</button>
               <label class="sp">Kecepatan <input type="range" id="spd" min="1" max="10" value="6"></label>
             </div>
           </div>
@@ -145,15 +149,15 @@
 </div>
 
 <!-- Urutan penting: three -> blockly -> config -> world -> interpreter -> view -> editor -> progress -> main -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="blockly.min.js"></script>
-<script src="config.js"></script>
-<script src="world.js"></script>
-<script src="interpreter.js"></script>
-<script src="activity-view.js"></script>
-<script src="view.js"></script>
-<script src="editor.js"></script>
-<script src="progress.js"></script>
-<script src="main.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/blockly.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/world.js"></script>
+<script src="js/interpreter.js"></script>
+<script src="js/activity-view.js"></script>
+<script src="js/view.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

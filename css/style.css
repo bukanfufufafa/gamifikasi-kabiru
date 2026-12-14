@@ -1,4 +1,4 @@
-﻿/* ===== TEMA KABIRU (Platform Gamifikasi Belajar Coding) ===== */
+/* ===== TEMA KABIRU (Platform Gamifikasi Belajar Coding) ===== */
 :root {
   --kabiru-blue: #2563eb;
   --kabiru-blue-dark: #1d4ed8;
@@ -619,6 +619,8 @@ button.icon:disabled { opacity: .45; cursor: default; background: transparent; }
 .field {
   width: 100%;
   aspect-ratio: 4/3;
+  flex-shrink: 0;
+  min-height: 240px;
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--border-color);
@@ -903,3 +905,43 @@ label.sp {
 }
 
 .thumb3d { height: 100%; max-width: 100%; object-fit: contain; display: block; pointer-events: none; }
+
+/* Kabiru LMS SDK submission UI (hanya tampil saat berjalan di dalam Kabiru) */
+.kabiru-submit-btn {
+  background: #16a34a;
+  color: #fff;
+  border-color: #15803d;
+}
+.kabiru-submit-btn:hover:not(:disabled) {
+  background: #15803d;
+}
+.kabiru-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.kabiru-status-msg {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.45;
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+.kabiru-status-msg.is-ok {
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+.kabiru-status-msg.is-preview {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+.kabiru-status-msg.is-err {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}

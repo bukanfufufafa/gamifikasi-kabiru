@@ -71,7 +71,167 @@
     toastTimeout = setTimeout(() => toast.classList.remove("show"), 2400);
   }
 
-  const setHash = (h) => { if (location.hash !== h) history.replaceState(null, "", h); };
+  const setHash = (h) => {
+    try {
+      if (location.hash !== h) history.replaceState(null, "", h);
+    } catch {
+      // Opaque-origin sandboxed iframes (about:srcdoc) disallow history.replaceState.
+    }
+  };
+
+  // ===== KABIRU LMS SDK BRIDGE (OPSI A: DEFAULT SEMUA LEVEL + OPSIONAL CONFIG) =====
+  const hasKabiruSdk = () => !!(window.Kabiru && typeof window.Kabiru.complete === "function");
+  const kabiruState = {
+    mode: "all", // "all" | "quest" | "level"
+    questId: null,
+    levelId: null,
+    submitting: false,
+    statusText: "",
+    statusKind: ""
+  };
+
+  function computeKabiruPayload() {
+    if (kabiruState.mode === "level" && kabiruState.levelId) {
+      const lv = Config.levelById(kabiruState.levelId);
+      if (lv && !lv.isExample) {
+        return { rawScore: Progress.stars(lv.id), rawMax: 5, unit: "bintang" };
+      }
+    }
+    if (kabiruState.mode === "quest" && kabiruState.questId) {
+      const q = Config.questById(kabiruState.questId);
+      if (q) {
+        const s = Progress.summary(q);
+        return { rawScore: s.stars, rawMax: Math.max(1, s.maxStars), unit: "bintang" };
+      }
+    }
+    const real = allReal();
+    let stars = 0;
+    real.forEach(({ lv }) => { stars += Progress.stars(lv.id); });
+    return { rawScore: stars, rawMax: Math.max(1, real.length * 5), unit: "bintang" };
+  }
+
+  function setKabiruStatus(text, kind = "") {
+    kabiruState.statusText = text;
+    kabiruState.statusKind = kind;
+    ["#kabiru-status", "#kabiru-game-status"].forEach((sel) => {
+      const el = $(sel);
+      if (!el) return;
+      el.textContent = text;
+      el.hidden = !text || !hasKabiruSdk();
+      el.className = "kabiru-status-msg" + (kind ? ` is-${kind}` : "");
+    });
+  }
+
+  function syncKabiruUi() {
+    const active = hasKabiruSdk();
+    const payload = computeKabiruPayload();
+    const label = kabiruState.submitting
+      ? "⏳ Mengirim skor..."
+      : `📤 Kirim Skor ke Kabiru (${payload.rawScore}/${payload.rawMax} ⭐)`;
+
+    const btnSel = $("#btn-kabiru-submit");
+    if (btnSel) {
+      btnSel.hidden = !active;
+      btnSel.disabled = kabiruState.submitting;
+      btnSel.textContent = label;
+    }
+
+    const btnGame = $("#btn-kabiru-submit-game");
+    if (btnGame) {
+      btnGame.hidden = !active;
+      btnGame.disabled = kabiruState.submitting;
+      btnGame.textContent = label;
+    }
+
+    const backToSelector = $("#btn-back-to-selector");
+    if (backToSelector) {
+      backToSelector.hidden = kabiruState.mode === "level";
+    }
+
+    const jenjangSection = $(".section-jenjang");
+    if (jenjangSection) {
+      jenjangSection.hidden = kabiruState.mode === "quest";
+    }
+
+    const backQuests = $("#btn-back-quests");
+    if (backQuests && kabiruState.mode === "quest") {
+      backQuests.hidden = true;
+    }
+
+    setKabiruStatus(kabiruState.statusText, kabiruState.statusKind);
+  }
+
+  async function submitToKabiru(overridePayload) {
+    if (!hasKabiruSdk() || kabiruState.submitting) return;
+    const payload = overridePayload || computeKabiruPayload();
+    kabiruState.submitting = true;
+    setKabiruStatus("Mengirim skor ke Kabiru...", "");
+    syncKabiruUi();
+
+    try {
+      const result = await window.Kabiru.complete(payload);
+      if (result && result.isPreview) {
+        const score = typeof result.finalScore === "number"
+          ? result.finalScore
+          : Math.round((payload.rawScore / payload.rawMax) * 100);
+        setKabiruStatus(
+          `Mode Preview — Skor simulasi: ${score}/100 (${payload.rawScore}/${payload.rawMax} ${payload.unit}). EXP resmi hanya tersimpan di Mode Siswa.`,
+          "preview"
+        );
+      } else if (result) {
+        const score = typeof result.finalScore === "number"
+          ? result.finalScore
+          : Math.round((payload.rawScore / payload.rawMax) * 100);
+        const exp = typeof result.expEarned === "number" ? result.expEarned : 0;
+        const status = result.passed ? "Lulus" : "Belum Lulus";
+        setKabiruStatus(
+          `✅ Skor tersimpan di Kabiru! Nilai: ${score}/100 (${payload.rawScore}/${payload.rawMax} ${payload.unit}) · +${exp} EXP (${status}).`,
+          "ok"
+        );
+      } else {
+        setKabiruStatus("Skor terkirim ke Kabiru.", "ok");
+      }
+    } catch (err) {
+      console.error("Gagal mengirim skor ke Kabiru:", err);
+      setKabiruStatus("⚠️ Gagal menyimpan skor ke Kabiru. Silakan coba klik Kirim Skor lagi.", "err");
+    } finally {
+      kabiruState.submitting = false;
+      syncKabiruUi();
+    }
+  }
+
+  function applyKabiruConfig(cfg) {
+    const c = cfg && typeof cfg === "object" ? cfg : {};
+    if (c.unlockAll === true) Progress.setUnlockedAll(true);
+
+    if (typeof c.levelId === "string" && Config.levelById(c.levelId)) {
+      kabiruState.mode = "level";
+      kabiruState.levelId = c.levelId;
+      kabiruState.questId = Config.levelById(c.levelId).questId;
+      openGameLevel(c.levelId);
+      syncKabiruUi();
+      return;
+    }
+
+    if (typeof c.questId === "string" && Config.questById(c.questId)) {
+      kabiruState.mode = "quest";
+      kabiruState.questId = c.questId;
+      kabiruState.levelId = null;
+      openSideQuestSelector({ quest: c.questId });
+      syncKabiruUi();
+      return;
+    }
+
+    kabiruState.mode = "all";
+    kabiruState.questId = null;
+    kabiruState.levelId = null;
+    if (typeof c.jenjangId === "string" && jenjangOf(c.jenjangId)) {
+      openSideQuestSelector({ jenjang: c.jenjangId });
+    } else {
+      renderSelector();
+    }
+    syncKabiruUi();
+  }
 
   // ===== MINI MAP HTML GENERATOR (cadangan jika WebGL tidak tersedia) =====
   const EMOJI = {
@@ -112,10 +272,15 @@
   }
 
   function renderProgressCard() {
-    const real = allReal();
+    const scopedQuest = kabiruState.mode === "quest" && kabiruState.questId ? Config.questById(kabiruState.questId) : null;
+    const real = scopedQuest ? realOf(scopedQuest).map((lv) => ({ q: scopedQuest, lv })) : allReal();
     let done = 0, stars = 0;
     real.forEach(({ lv }) => { if (Progress.isCompleted(lv.id)) done++; stars += Progress.stars(lv.id); });
     const pct = real.length ? Math.round((done / real.length) * 100) : 0;
+    const titleEl = $(".progres-title");
+    if (titleEl) {
+      titleEl.textContent = scopedQuest ? `Quest: ${scopedQuest.title}` : "Side Quest: Aura Farming";
+    }
     $("#stats-progress-text").textContent = `${pct}% (${done}/${real.length} Selesai)`;
     $("#stats-bar-fill").style.width = `${pct}%`;
     $("#stats-stars-count").textContent = `${stars}`;
@@ -125,7 +290,10 @@
     unlockBtn.textContent = Progress.unlockedAll ? "🔒 Kunci Bertahap" : "🔓 Buka Semua Level";
     unlockBtn.className = Progress.unlockedAll ? "btn-primary-action" : "btn-subtle";
 
-    const resumeBtn = $("#btn-quick-resume"), target = resumeTarget();
+    const resumeBtn = $("#btn-quick-resume");
+    const target = scopedQuest
+      ? (real.find(({ q, lv }) => !Progress.isCompleted(lv.id) && Progress.isUnlocked(q, lv)) || null)
+      : resumeTarget();
     if (!target) {
       resumeBtn.textContent = `🏆 Semua Misi Selesai (${stars}/${real.length * 5} ⭐) – Main Lagi`;
       resumeBtn.onclick = () => openGameLevel(real[0].lv.id);
@@ -133,6 +301,7 @@
       resumeBtn.textContent = `▶ Lanjutkan Petualangan (${target.q.title} – ${target.lv.title.split(":")[0]})`;
       resumeBtn.onclick = () => openGameLevel(target.lv.id);
     }
+    syncKabiruUi();
   }
 
   function renderJenjang() {
@@ -268,6 +437,7 @@
     $("#view-gameplay").classList.remove("active");
     renderSelector();
     setHash(nav.quest ? `#quest=${nav.quest}` : `#jenjang=${nav.jenjang}`);
+    syncKabiruUi();
   }
 
   function setTab(name) { // small screens: switch between the code editor and the arena
@@ -299,6 +469,7 @@
     const refresh = () => { Editor.resize(); View.drawField(); updateLiveBlockCounter(); };
     requestAnimationFrame(refresh);
     setTimeout(refresh, 60);
+    syncKabiruUi();
   }
 
   // ===== MISI, MATERI, PETUNJUK =====
@@ -457,7 +628,22 @@
         renderSelector();
         const fb = successMessage(q, lv, starsEarned, blocksUsed);
         View.message(nextLv ? fb : `${fb} Kamu menyelesaikan semua level di ${q.title}! ${q.icon}`, "ok");
-        View.showNext(!!nextLv);
+        View.showNext(kabiruState.mode === "level" ? false : !!nextLv);
+
+        if (hasKabiruSdk()) {
+          const payload = computeKabiruPayload();
+          try {
+            if (typeof window.Kabiru.submitScore === "function") {
+              window.Kabiru.submitScore(Math.round((payload.rawScore / payload.rawMax) * 100));
+            }
+          } catch {}
+          if (kabiruState.mode === "level") {
+            submitToKabiru({ rawScore: starsEarned, rawMax: 5, unit: "bintang" });
+          } else if (kabiruState.mode === "quest") {
+            const qs = Progress.summary(q);
+            if (qs.done === qs.total) submitToKabiru(payload);
+          }
+        }
       }
     } else if (!mine.halt) {
       View.message(World.incomplete(), "er");
@@ -502,6 +688,11 @@
     }
   };
 
+  const kabiruSubmitBtn = $("#btn-kabiru-submit");
+  if (kabiruSubmitBtn) kabiruSubmitBtn.onclick = () => submitToKabiru();
+  const kabiruSubmitGameBtn = $("#btn-kabiru-submit-game");
+  if (kabiruSubmitGameBtn) kabiruSubmitGameBtn.onclick = () => submitToKabiru();
+
   // URL Hash routing: #jenjang=<id> | #quest=<id> | #level=<quest>:<level>   (#level=<angka> = tautan lama Petani Blok)
   function handleRoute() {
     const hash = location.hash;
@@ -528,4 +719,14 @@
   Editor.init("#blockly", []);
   Editor.onChange((count) => updateLiveBlockCounter(count));
   handleRoute();
+
+  if (hasKabiruSdk()) {
+    syncKabiruUi();
+    if (typeof window.Kabiru.onInit === "function") {
+      window.Kabiru.onInit((payload) => applyKabiruConfig(payload && payload.config));
+    }
+    if (typeof window.Kabiru.onConfigUpdate === "function") {
+      window.Kabiru.onConfigUpdate((payload) => applyKabiruConfig(payload && payload.config));
+    }
+  }
 })();

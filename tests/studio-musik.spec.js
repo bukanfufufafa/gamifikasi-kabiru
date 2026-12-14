@@ -42,7 +42,7 @@ test.beforeEach(async ({ page }) => {
     if (origin !== "http://kabiru.test") return route.abort();
 
     const filename = pathname === "/" ? "index.html" : pathname.slice(1);
-    if (!/^[\w-][\w.-]*\.(?:html|css|js|json|svg|png|gif|cur|mp3|m4a)$/.test(filename)) {
+    if (!/^[\w-]+(?:\/[\w.-]+)*\.(?:html|css|js|json|svg|png|gif|cur|mp3)$/.test(filename)) {
       return route.fulfill({ status: 404 });
     }
     const path = join(__dirname, "..", filename);

@@ -277,7 +277,9 @@ Petani.Editor = (function () {
     Blockly.common.defineBlocksWithJsonArray(BLOCK_DEFS);
     registerCategory();
     ws = Blockly.inject(host, {
-      toolbox: buildToolbox(tools || []), renderer: "zelos", theme: makeTheme(), media: "./", sounds: location.protocol !== "file:",
+      toolbox: buildToolbox(tools || []), renderer: "zelos", theme: makeTheme(),
+      media: window.__KABIRU_INLINE_BUILD__ ? "" : "lib/media/",
+      sounds: location.protocol === "http:" || location.protocol === "https:",
       zoom: { controls: true, wheel: true, startScale: 0.8, maxScale: 1.8, minScale: 0.4, scaleSpeed: 1.2 },
       move: { scrollbars: true, drag: true, wheel: true },
       trashcan: true, maxInstances: { petani_start: 1 }

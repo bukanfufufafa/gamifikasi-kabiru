@@ -34,22 +34,20 @@ Total: 20 tantangan dan satu contoh. Pemetaan materi/usia masih perlu validasi p
 
 ## Struktur
 
-Semua berkas aplikasi berada langsung di folder proyek tanpa subfolder.
-
-- `config.js`: jenjang, quest, level, solusi contoh, ambang dan kalkulasi bintang.
-- `world.js`: keadaan permainan dan aturan keberhasilan, termasuk finalisasi program serta isolasi skenario lampu.
-- `interpreter.js`: menjalankan AST blok, tanpa evaluasi kode JavaScript siswa.
-- `editor.js`: definisi Blockly, toolbox per level, konversi AST.
-- `view.js`: arena 3D dan routing tampilan; `activity-view.js`: arena musik/lampu dan audio opsional.
-- `main.js`: navigasi, eksekusi, pembatalan, feedback, dan popup bintang.
-- `progress.js`: progres localStorage berbasis ID stabil; bukan progres akun siswa/API website induk.
+- `index.html`, `levels.html`: halaman utama aplikasi dan redirect singkat.
+- `css/`: `style.css` dan `activities.css`.
+- `js/`: modul utama game (`config.js`, `world.js`, `interpreter.js`, `activity-view.js`, `view.js`, `editor.js`, `progress.js`, `main.js`).
+- `lib/`: library lokal (`three.min.js`, `blockly.min.js`) beserta aset media Blockly di `lib/media/`.
+- `scripts/export-kabiru.mjs`: bundler 3-file (`dist/kabiru/`) untuk impor ke Kabiru Game Module Studio.
+- `tests/`: pengujian logika (`check-levels.js`) dan UI Playwright (`studio-musik.spec.js`).
+- `docs/`: dokumentasi & template pengujian.
 
 ## Validasi
 
 Dengan Node.js:
 
 ```sh
-node check-levels.js
+node tests/check-levels.js
 ```
 
 Menguji solusi contoh seluruh level, batas semua tingkat bintang, keluaran musik salah/kurang/berlebih, aturan lampu salah, seluruh kombinasi masukan, isolasi antar-skenario, dan penjaga loop pada test runner.
@@ -62,4 +60,34 @@ Checklist browser:
 - Berpindah musik/lampu ke Petani dan kembali: arena 3D harus pulih.
 - Uji tab Kode/Arena, scrolling tabel skenario, dan drag blok pada HP fisik.
 
-Detail integrasi website induk, login, dan sinkronisasi progres masih menunggu kontrak dari tim platform.
+## Ekspor untuk Kabiru CMS
+
+Eksportir membutuhkan Node.js 20 atau lebih baru. Jalankan dari folder proyek:
+
+```sh
+node scripts/export-kabiru.mjs
+```
+
+Atau lewat npm script:
+
+```sh
+npm run export:kabiru
+```
+
+Paket hasilnya tersimpan di `dist/kabiru/` berisi 3 file siap impor (`index.html`, `style.css`, `script.js`) dengan Three.js r128 dan ikon Blockly sudah ter-bundle secara lokal (tanpa CDN eksternal, ukuran total ~1.46 MB dari batas 5 MB Kabiru).
+
+### Langkah impor di Kabiru Dashboard
+1. Buka **Modul Game → Buat Modul Game Baru → Buat Game Custom (Monaco)**.
+2. Di Studio, klik **Impor Kode** lalu pilih 3 file dari `dist/kabiru/` (`index.html`, `style.css`, `script.js`). Pastikan `index.html` menjadi **entrypoint**.
+3. Tetapkan **Max Score** ke `100` dan aktifkan **Layar Skor Kustom di Dalam Game (`custom_result_screen`)**.
+4. Klik **Simpan Kode** dan uji di panel preview hingga muncul log `kabiru:complete` dan `kabiru:result`.
+5. Klik **Publikasikan**, lalu tautkan versi modul tersebut ke Quiz (`Test`) atau Side Quest (`Challenge`) di menu **Kurikulum SMA**.
+
+### Opsi Konfigurasi JSON (Opsional)
+Secara default (`{}`), siswa dapat membuka semua 3 jenjang, 6 quest, dan 20 level lalu mengirim progres bintang lewat tombol **Kirim Skor ke Kabiru**. Jika ingin mengarahkan Quiz/Challenge ke bagian tertentu, isi JSON config di Studio:
+
+- Semua level (default): `{}`
+- Fokus 1 quest saja: `{ "questId": "petani" }` (`bekal`, `musik`, `sampah`, `petani`, `ekspedisi`, `lampu`)
+- Fokus 1 level saja: `{ "levelId": "petani:1" }` (otomatis kirim `stars/5` saat selesai)
+- Pre-pilih jenjang tertentu: `{ "jenjangId": "sd-awal" }` (`sd-awal`, `sd-akhir`, `smp`)
+- Buka semua level otomatis: `{ "unlockAll": true }` (bisa digabung dengan opsi di atas)
