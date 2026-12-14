@@ -56,7 +56,7 @@ const tests = [
   ["bekal:1", [{ t: "take", v: 2 }, mv("right"), { t: "deliver" }, mv("right"), { t: "deliver" }, mv("right"), { t: "deliver" }], "FAIL"],
   ["bekal:1", [{ t: "take", v: 4 }, mv("right"), { t: "deliver" }, mv("right"), { t: "deliver" }, mv("right"), { t: "deliver" }], "INCOMPLETE"],
   ["bekal:1", [mv("right"), { t: "take", v: 3 }], "FAIL"],
-  ["sampah:1", [{ t: "pick" }, { t: "sort", v: "plastik" }], "FAIL"],
+  ["sampah:1", [mv("down"), { t: "pick" }, { t: "sort", v: "plastik" }], "FAIL"],
   ["sampah:1", [{ t: "sort", v: "kertas" }], "FAIL"],
   ["ekspedisi:1", [mv("right"), { t: "mark" }], "FAIL"],
   ["ekspedisi:2", [rep(3, mv("down")), mv("right"), { t: "mark" }], "FAIL"],
