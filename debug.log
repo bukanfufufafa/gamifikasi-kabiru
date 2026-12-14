@@ -1,0 +1,43 @@
+[1214/163219.313:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163219.325:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163219.333:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163221.277:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x741400623600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163221.389:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x19cc00622400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163221.784:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x741400623600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163221.861:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x741400623600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163221.872:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x19cc00622400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163221.947:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x19cc00622400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163221.956:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x741400623600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1214/163224.346:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163224.346:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163224.356:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163225.371:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x479400622400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1214/163227.238:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1214/163229.528:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163234.378:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163234.378:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163234.549:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163239.300:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163242.524:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1214/163242.524:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1214/163242.524:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1214/163242.524:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1214/163244.313:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163246.686:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1214/163322.181:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163322.246:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163322.263:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163323.292:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x62400606a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163323.393:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x4d9c003efc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163323.607:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x62400606a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163323.667:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x62400606a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163323.737:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x62400606a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1214/163323.750:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x4d9c003efc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163326.551:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x6dc400616a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1214/163326.928:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x6dc400616a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1214/163327.194:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163327.278:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163327.288:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163337.222:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163337.293:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1214/163341.563:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)

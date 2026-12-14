@@ -101,4 +101,11 @@ for (let extra = 0; extra <= 8; extra++) {
   assert.equal(run(lv.id, program), "WIN");
   assert.equal(Config.calculateStars(lv, 1 + count(program)), extra === 0 ? 5 : extra <= 2 ? 4 : extra <= 4 ? 3 : extra <= 6 ? 2 : 1);
 }
+// Verifikasi tabel konversi Bintang -> XP Misi (150/120/90/50/20)
+assert.deepEqual(
+  [5, 4, 3, 2, 1, 0].map((s) => Config.calculateExp(s)),
+  [150, 120, 90, 50, 20, 0],
+  "calculateExp mapping"
+);
+console.log("PASS calculateExp: 5->150, 4->120, 3->90, 2->50, 1->20");
 console.log("PASS all samples, 1–5 star boundaries, negative programs, scenario isolation and complete truth tables");

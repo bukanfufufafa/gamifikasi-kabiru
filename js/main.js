@@ -509,12 +509,17 @@
     if (extraMode === "hint" && allRevealed) {
       box.hidden = true;
       extraMode = null;
+      hintsRevealed = 0;
+      levelsWithAllHintsRevealed.delete(curLevel.id);
       button.textContent = "💡 Petunjuk";
       return;
     }
 
     if (!allRevealed) hintsRevealed++;
-    if (hintsRevealed === hints.length) levelsWithAllHintsRevealed.add(curLevel.id);
+    if (hintsRevealed >= hints.length) {
+      hintsRevealed = hints.length;
+      levelsWithAllHintsRevealed.add(curLevel.id);
+    }
     extraMode = "hint";
     box.innerHTML = `<b>💡 Petunjuk ${hintsRevealed}/${hints.length}</b><ol>${hints.slice(0, hintsRevealed).map((hint) => `<li>${hint}</li>`).join("")}</ol>`;
     box.hidden = false;
@@ -552,7 +557,7 @@
   function successMessage(q, lv, stars, blocksUsed) {
     const exp = calculateExp(stars);
     const feedback = stars === 5 ? "🏆 Kodemu ringkas sekali!" : `Coba ringkas programmu hingga ≤ ${lv.starThresholds[0]} blok untuk 5 bintang (${calculateExp(5)} EXP).`;
-    return `✅ Misi selesai! ${lv.explain || ""} Kamu mendapat ${stars}/5 bintang (${exp} EXP · ${blocksUsed} blok). ${feedback}`;
+    return `✅ Misi selesai! ${lv.explain || ""} Kamu mendapat ${stars}/5 bintang (${blocksUsed} blok) · ${exp} EXP. ${feedback}`;
   }
 
   async function runProgram() {
